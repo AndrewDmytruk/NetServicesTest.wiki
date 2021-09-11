@@ -3,7 +3,7 @@ In my occupation as a cryptanalyst and applied mathematician, developing program
 
 In case of developing applications that make use of some remote resources, such abstractions may look like one-line methods or get-property calls. Suppose the application supplies it’s user with his bank account state. In terms of our hypothetical abstraction it looks like obtaining a property value. Some changes in the account state - events etc.
 
-But life is more complex. In most cases the application developer is forced to implement an additional program layer (i.e. utility library) that transforms the higher level semantic quarries into a form used by API or communication framework.
+But life is more complex (have a look at [my bank's API](https://api.privatbank.ua/#p24/orders)). In most cases the application developer is forced to implement an additional program layer (i.e. utility library) that transforms the higher level semantic quarries into a form used by API or communication framework.
 
 The main advantage of the proposed tool is the opportunity to omit unreasonable additional efforts and/or layers while developing the client applications (as well server ones) and use the semantic abstractions of remote resources in natural for C# and other CLI languages form: interface definitions and implementations. 
 
@@ -19,7 +19,7 @@ and declare its implementation
 
 in separate assemblies (with nearly no restrictions and few unobtrusive rules and conventions).
 
-- Add the copy of “interface” assembly as a dependency to client project and store (they are loaded dynamically) both assemblies on the server side.
+- Add the copy of “interface” assembly as a dependency to client project and store both assemblies (they are loaded dynamically) on the server side.
 
 - In client application do following steps:
 
@@ -83,9 +83,9 @@ But may not declare:
 # Famework usage
 A separate session is created with every call to `SvcClient` constructor. The constructor does not throw exceptions. Examine `ConnectionException` property to be sure the connection and authentication are successful. Otherwise the exception is thrown at the first call to `GetProxy<>` method.
 
-The main features of the framework is implementation of mechanism that allows the both sides to “export” interface and delegate references as return values,  parameter values and `out` parameter's values enabling the remote side to use these references in .NET ordinary manner.
+The main feature of the framework is providing a mechanism for both sides to “export” `interface` references and  static or instance methods references (delegates) as return values,  parameter values and `out` parameter's values enabling the remote side to use these references in .NET ordinary manner. The implementations of predefined `INetService` interfaces serve as “start points” for further communication. 
 
-The implementations of predefined `INetService` interfaces serve as “start points” for further communication. On session creation the server objects are created (taking into account the user’s access permeations) as follows.
+On session creation the server objects are created (taking into account the user’s access permeations) as follows.
 - If an implementation class has a public constructor with no parameters the instance is created. Such instances (singletons) are ready-to-use and exist during connection lifetime. Calling `Dispose()` method for such instances is not an error and has no effect. The thread safety of singletons is the developer’s responsibility.
 - Otherwise the framework searches for pairs of an interface method with return type that equals the interface type and a constructor (public or not) with matching signature. A call to such method invokes the constructor (not method as there is no instance) and a “dynamic” (see below) instance is created. 
 - If a class implements more than one `INetService` interface (even if interfaces derive in hierarchical order), separate implementation instances (with separate access rules) are created for each one.
@@ -123,13 +123,13 @@ The services access granting algorithm is based on “authentication type” and
 Note! Access check is made only once on session creation. If `interface` reference is returned as return value or `out` parameter value no access check is made. The developer may use `Thread.CurrentPrincipal` property and interface type `SvcAccessAttribute` value to implement access granting algorithm of his own.
 
 # Product testing and purchasing
-The NetServicesFramework package version available on nugget.org is a demo one. The only (but significant) difference between demo and full versions is that in the first one the server accepts only one connection at a time. Some efforts have been made to withstand the attempts to omit the restriction.
+The `NetServicesFramework` package version available on [nuget.org](https://www.nuget.org/packages/NetServicesFramework/1.0.0) is a demo one. The only (but significant) difference between demo and full versions is that in the first one the server accepts only one connection at a time. Some efforts have been made to withstand the attempts to omit the restriction.
 
 The repository contains the test solution with four projects:
-- ISampleService – sample interfaces definitions
-- SampleService – interfaces implementations
-- NetServicesTest – a well-commented console application that demonstrates the framework usage
-- NetServices.OpenSource – an open source part of the package project.
+- `ISampleService` – sample interfaces definitions
+- `SampleService` – interfaces implementations
+- `NetServicesTest` – a well-commented console application that demonstrates the framework usage
+- `NetServices.OpenSource` – an open source part of the package project.
 
 Currently the package targets .NET 4.8 and 5.0. It  has been tested with Windows 10 and Linux Debian 10 platforms.
 
