@@ -107,9 +107,9 @@ Security system is based on implementation of two independent algorithms
 - authentication, key agreement and encryption
 - and services access control
 
-The first one makes use of .NET RsaCryptoServiceProvider, RandomNumberGenerator  and custom implementation of RC4 stream cipher. Hashes are calculated with MD5 algorithm. String hashes use utf-8 encoding. Authentication and key agreement process is implemented as a single request/response data exchange.
+The first one makes use of .NET `RsaCryptoServiceProvider`, `RandomNumberGenerator`  and custom implementation of `RC4` stream cipher. Hashes are calculated with `MD5` algorithm. String hashes use `utf-8` encoding. Authentication and key agreement process is implemented as a single request/response data exchange.
  
-Two authentication types may be used: password authentication (anonymous user may be added explicitly) and authentication with user’s asymmetric key. In first case the transferred data security fully depends on secrecy of parameters stored on server side. In the second case data may be decrypted only if both (server’s and user’s) private keys are available.
+Two authentication types may be used: password authentication (anonymous user may be added explicitly) and authentication with user’s asymmetric key. In first case the transferred data security fully depends on secrecy of parameters stored on server side. In the second case data may be decrypted only if both (server’s and user’s) private keys are available (compromised).
 
 Security of secret parameters is not the responsibility of the framework. But the framework does its best to provide impossibility of unauthorized decrypting of transferred data even in case when some part of secret parameters is compromised.
 
