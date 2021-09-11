@@ -107,16 +107,30 @@ Security system is based on implementation of two independent algorithms
 - authentication, key agreement and encryption
 - and services access control
 
-The first one makes use of .NET `RsaCryptoServiceProvider`, `RandomNumberGenerator` and custom implementation of RC4 stream cipher. A shared-secret technology is used for one of authentication types. Hashes are calculated with MD5 algorithm. String hashes use utf-8 encoding.
+The first one makes use of .NET RsaCryptoServiceProvider, RandomNumberGenerator  and custom implementation of RC4 stream cipher. Hashes are calculated with MD5 algorithm. String hashes use utf-8 encoding. Authentication and key agreement process is implemented as a single request/response data exchange.
+ 
+Two authentication types may be used: password authentication (anonymous user may be added explicitly) and authentication with user’s asymmetric key. In first case the transferred data security fully depends on secrecy of parameters stored on server side. In the second case data may be decrypted only if both (server’s and user’s) private keys are available.
 
-Authentication and key agreement process is implemented as single request/response data exchange. The algorithm was inspired with my own cryptanalytic experience and Kerberos base cryptographic ideas (not implementation). The best way of making cryptanalytic conclusions about the algorithm is inspecting the source code of `SvcClient` constructor and `SvcServer.AcceptConnection` method.
+Security of secret parameters is not the responsibility of the framework. But the framework does its best to provide impossibility of unauthorized decrypting of transferred data even in case when some part of secret parameters is compromised.
 
-Security of secret parameters is not the responsibility of the framework. But the framework does its best to provide impossibility of unauthorized decrypting transferred data even in case when some part of secret parameters is compromised.
+Note!  On the server side the user’s password hashes (unlike public key blobs) must be kept in secret. For systems in which the number of users does not imply the creation of a database the `SvcServer` class provides `ExportUsers` method which creates an encrypted container with user’s personal data and `ImportUsers` method which decrypts container data and loads user’s list (see source code).
 
-The services access granting algorithm is based on “authentication type” and “roles” abstractions (see source code for details). If user attempts to access services for which assess is not granted an `UnauthorizedAccessException` is thrown.
+The algorithm was inspired with my own cryptanalytic experience and Kerberos base cryptographic ideas (not implementation). 
+The best way of making cryptanalytic conclusions about the algorithm is inspecting the source code of `SvcClient` constructor and `SvcServer.AcceptConnection` method.
+
+The services access granting algorithm is based on “authentication type” and “roles” abstractions (see implementation of `SvcServer.CreateServices()` method for details). If user attempts to access services for which assess is not granted an `UnauthorizedAccessException` is thrown.
 
 Note! Access check is made only once on session creation. If `interface` reference is returned as return value or `out` parameter value no access check is made. The developer may use `Thread.CurrentPrincipal` property and interface type `SvcAccessAttribute` value to implement access granting algorithm of his own.
 
 # Product testing and purchasing
-The **NetServicesFramework** package currently available on nugget.org is a demo one. The only (but significant) difference between demo and full versions is that in the first one the server accepts only one connection at a time. Some efforts have been made to withstand the attempts to omit the restriction.
+The NetServicesFramework package version available on nugget.org is a demo one. The only (but significant) difference between demo and full versions is that in the first one the server accepts only one connection at a time. Some efforts have been made to withstand the attempts to omit the restriction.
 
+The repository contains the test solution with four projects:
+- ISampleService – sample interfaces definitions
+- SampleService – interfaces implementations
+- NetServicesTest – a well-commented console application that demonstrates the framework usage
+- NetServices.OpenSource – an open source part of the package project.
+
+Currently the package targets .NET 4.8 and 5.0. It  has been tested with Windows 10 and Linux Debian 10 platforms.
+
+The paid full version will be available soon on GitHub Marketplace. 
